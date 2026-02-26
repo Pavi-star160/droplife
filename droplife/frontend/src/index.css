@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #C62828;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.btn-primary {
+  @apply bg-[var(--primary)] text-white rounded-btn px-5 py-3 shadow-soft transition-transform hover:scale-[1.02] hover:shadow-softHover active:scale-[0.98];
+}
+
+.card {
+  @apply bg-white rounded-card shadow-soft hover:shadow-softHover transition-shadow;
+}
