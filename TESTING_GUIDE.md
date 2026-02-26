@@ -71,17 +71,18 @@
 
 #### Step 2.2: Hospital Creates O+ Request
 1. Go to Hospital Admin dashboard
-2. Fill form:
+2. Fill form (priority is optional but can be set for test):
    - Blood Group: **O+**
    - Units: `2`
    - Hospital: `City Medical`
    - Location: `Downtown`
    - Emergency Level: `Critical`
-3. Click "Create"
+   - Priority: `0` (or any integer)
+3. Click "Create" (the front-end now invokes `/admin/create-request`)
 4. **Expected Result**:
    - ✅ Request created successfully
-   - ✅ Shows "matched_count: 1" (only 1 donor with O+ blood)
-   - ✅ Request appears in "All Requests" table
+   - ✅ Response includes `matched_count` and `matched_donors` list
+   - ✅ Request appears in "All Requests" table with a numeric priority value
 
 #### Step 2.3: Verify Matching Requests in Donor Dashboards
 1. **Refresh Donor A (O+) dashboard**

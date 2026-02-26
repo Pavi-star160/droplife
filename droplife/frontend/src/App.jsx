@@ -1,6 +1,9 @@
+import { useState, useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Navbar from "./components/Navbar.jsx";
+import api from "./services/api.js";
 import Footer from "./components/Footer.jsx";
+import { useAuthStore } from "./context/store.js";
 import Landing from "./pages/Landing.jsx";
 import SignIn from "./pages/SignIn.jsx";
 import SignUp from "./pages/SignUp.jsx";
@@ -18,9 +21,45 @@ import CentreDashboard from "./pages/CentreDashboard.jsx";
 import { AnimatePresence } from "framer-motion";
 
 export default function App() {
+  // catch all unhandled errors and display them so the page doesn't simply go blank
+  useEffect(() => {
+    function showError(e) {
+      const msg = (e.error && e.error.message) || e.message || String(e);
+      document.body.innerHTML = `<pre style="color:red;">Uncaught error:\n${msg}</pre>`;
+      console.error('uncaught', e);
+    }
+    window.addEventListener('error', showError);
+    window.addEventListener('unhandledrejection', showError);
+    return () => {
+      window.removeEventListener('error', showError);
+      window.removeEventListener('unhandledrejection', showError);
+    };
+  }, []);
+  const backendError = useAuthStore((s) => s.backendError);
+  const setBackendError = useAuthStore((s) => s.setBackendError);
+  const authError = useAuthStore((s) => s.authError);
+
+  // verify that backend is reachable on startup
+  useEffect(() => {
+    api.get("/health").catch((err) => {
+      console.error("backend health check failed", err);
+      setBackendError("Cannot reach backend server. Please make sure the API is running.");
+    });
+  }, [setBackendError]);
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
+      {backendError && (
+        <div className="bg-red-100 text-red-800 py-2 text-center">
+          {backendError}
+        </div>
+      )}
+      {authError && (
+        <div className="bg-yellow-100 text-yellow-800 py-2 text-center">
+          {authError}
+        </div>
+      )}
       <main className="flex-1">
         <AnimatePresence mode="wait">
           <Routes>

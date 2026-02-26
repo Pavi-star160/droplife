@@ -2,9 +2,18 @@ import { Navigate, useLocation } from "react-router-dom";
 import { useAuthStore } from "../context/store.js";
 
 export default function RoleGuard({ roles, children }) {
-  const { token, user } = useAuthStore();
+  const { token, user, hydrating } = useAuthStore();
+  const backendError = useAuthStore((s) => s.backendError);
   const location = useLocation();
   
+  if (backendError) return null;
+  // if we're still hydrating profile data, show nothing (keep the
+  // user on the sign‑in page until we know whether to redirect).  this
+  // avoids a flash of the login screen after a page refresh.
+  if (hydrating) {
+    return null; // or a spinner component could be added here
+  }
+
   // No token: redirect to signin
   if (!token) {
     return <Navigate to="/signin" state={{ from: location }} replace />;

@@ -6,3 +6,5 @@ email-validator==2.2.0
 passlib[bcrypt]==1.7.4
 python-jose[cryptography]==3.3.0
 python-multipart==0.0.9
+twilio==8.10.0
+requests==2.31.1

@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router-dom";
 import Landing from "./pages/Landing.jsx";
 import SignIn from "./pages/SignIn.jsx";
 import SignUp from "./pages/SignUp.jsx";
+import RoleSelection from "./pages/RoleSelection.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import DonorDashboard from "./pages/DonorDashboard.jsx";
 import HospitalDashboard from "./pages/HospitalDashboard.jsx";
@@ -18,7 +19,10 @@ export default function AppRouter() {
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/signin" element={<SignIn />} />
-      <Route path="/signup" element={<SignUp />} />
+      <Route path="/signup" element={<RoleSelection />} />
+      <Route path="/signup/donor" element={<SignUp />} />
+      <Route path="/signup/hospital" element={<SignUp defaultRole="HospitalAdmin" />} />
+      <Route path="/signup/centre" element={<SignUp defaultRole="CentreAdmin" />} />
       
       {/* ROLE-BASED DASHBOARDS - Strict access control */}
       <Route path="/donor-dashboard" element={<RoleGuard roles={["Donor"]}><DonorDashboard /></RoleGuard>} />

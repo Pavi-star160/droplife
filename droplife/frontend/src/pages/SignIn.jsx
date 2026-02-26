@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { login } from "../services/auth.js";
 import { useAuthStore } from "../context/store.js";
@@ -9,24 +9,70 @@ export default function SignIn() {
   const [form, setForm] = useState({ email: "", password: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  // if the user is already authenticated, send them to the dashboard
+  const { token, user } = useAuthStore();
   const setAuth = useAuthStore((s) => s.setAuth);
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from?.pathname || null;
   const { t } = useI18n();
 
+  // if we already have a valid token+user, send them where they belong
+  useEffect(() => {
+    if (token && user) {
+      const role = user.role;
+      const target =
+        role === "Donor" ? "/donor-dashboard" :
+        role === "HospitalAdmin" ? "/hospital-dashboard" :
+        "/centre-dashboard";
+      navigate(target, { replace: true });
+    }
+  }, [token, user, navigate]);
+
+  function formatErr(err) {
+    if (err.response && err.response.data) {
+      const d = err.response.data.detail;
+      if (typeof d === 'string') return d;
+      try { return JSON.stringify(d); } catch { return String(d); }
+    }
+    return err.message || String(err);
+  }
+
   async function onSubmit(e) {
     e.preventDefault();
     setLoading(true);
     setError("");
+    console.debug('attempting login with', form);
     try {
       const res = await login(form);
+      console.debug('login response', res);
+      if (!res.success) {
+        throw new Error(res.message || 'Login failed');
+      }
+      // store authentication info
       setAuth(res.access_token, res.user);
+
+      // decide where to send the user
       const role = res.user.role;
-      const target = from || (role === "Donor" ? "/donor-dashboard" : role === "HospitalAdmin" ? "/hospital-dashboard" : "/centre-dashboard");
+      // ignore any "from" route that does not match the user's role
+      let target = null;
+      if (from) {
+        if ((role === "Donor" && from.startsWith("/donor")) ||
+            (role === "HospitalAdmin" && from.startsWith("/hospital")) ||
+            (role === "CentreAdmin" && from.startsWith("/centre"))) {
+          target = from;
+        }
+      }
+      if (!target) {
+        target = res.redirect_url ||
+                 (role === "Donor" ? "/donor-dashboard" :
+                  role === "HospitalAdmin" ? "/hospital-dashboard" :
+                  "/centre-dashboard");
+      }
       navigate(target, { replace: true });
     } catch (err) {
-      setError(err.response?.data?.detail || "Login failed");
+      console.error('login error', err);
+      setError(formatErr(err));
     } finally {
       setLoading(false);
     }
